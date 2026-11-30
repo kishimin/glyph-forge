@@ -59,6 +59,14 @@ def test_render_glyph_art_image_accepts_five_japanese_characters():
     assert image.convert("RGB").getextrema()[0] == (0, 255)
 
 
+def test_render_glyph_art_image_accepts_six_japanese_characters():
+    image = render_glyph_art_image("あいうえおか", "A", "B")
+
+    assert image.width <= 2048
+    assert image.height <= 2048
+    assert image.width * image.height <= 4_194_304
+
+
 def test_render_glyph_art_image_sizes_frame_grid_by_grapheme(monkeypatch):
     astronaut = "👩‍🚀"
     captured_grid_size = None
