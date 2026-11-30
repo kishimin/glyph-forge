@@ -35,6 +35,7 @@ VISIBLE_FRAME_TEXT_LINE_SPACING_RATIO = 1.1
 VISIBLE_FRAME_MASK_FILTER_SIZE = 17
 PROFILE_FRAME_CANVAS_FILL_RATIO = 1.0
 GENERAL_FRAME_CHARS_PER_LINE = 5
+MIN_DEFAULT_FRAME_FONT_SIZE = 10
 
 
 def _validate_glyph_grid_output_size(
@@ -221,19 +222,22 @@ def render_glyph_art_image(
         config.frame_font_size,
         background_color=config.background_color,
     )
+    # Non-default font sizes must not be silently changed to fit the output limit.
     if (
         max_output_size is None
         and config.frame_font_size == DEFAULT_FRAME_FONT_SIZE
         and config.output_font_size == DEFAULT_OUTPUT_FONT_SIZE
     ):
-        for font_size in range(config.frame_font_size, 9, -1):
+        for font_size in range(
+            config.frame_font_size, MIN_DEFAULT_FRAME_FONT_SIZE - 1, -1
+        ):
             try:
                 _validate_glyph_grid_output_size(
                     frame_img.size, inner_text + outer_text, config.output_font_size
                 )
                 break
             except OutputImageSizeExceeded:
-                if font_size == 10:
+                if font_size == MIN_DEFAULT_FRAME_FONT_SIZE:
                     raise
                 frame_img = render_text_image(
                     frame_text,
