@@ -245,7 +245,10 @@ may contain only whitespace, but they cannot both contain only whitespace.
 Invalid values return `422 Unprocessable Entity`.
 
 Generated images are limited to 2,048 px in width, 2,048 px in height, and
-4,194,304 total pixels. Requests that would exceed a limit return
+4,194,304 total pixels. For standard images using the default font sizes, a
+frame that would exceed a limit is rendered again with a smaller frame font,
+down to 10 px. Images that already fit are unchanged. Non-default font sizes
+are not adjusted. If the output still exceeds a limit, the request returns
 `422 Unprocessable Entity` before the output image is allocated.
 
 Uploaded frame images are limited to 2 MiB, 204 px in width and height, and
