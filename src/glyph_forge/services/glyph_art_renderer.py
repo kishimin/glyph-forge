@@ -225,7 +225,6 @@ def render_glyph_art_image(
         max_output_size is None
         and config.frame_font_size == DEFAULT_FRAME_FONT_SIZE
         and config.output_font_size == DEFAULT_OUTPUT_FONT_SIZE
-        and len(split_graphemes(frame_text)) <= GENERAL_FRAME_CHARS_PER_LINE
     ):
         for font_size in range(config.frame_font_size, 9, -1):
             try:
