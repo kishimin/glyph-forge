@@ -67,6 +67,11 @@ def test_render_glyph_art_image_accepts_six_japanese_characters():
     assert image.width * image.height <= 4_194_304
 
 
+def test_render_glyph_art_image_rejects_excessively_long_default_text():
+    with pytest.raises(ValueError, match="output image height must not exceed 2048"):
+        render_glyph_art_image("あ" * 64, "A", "B")
+
+
 def test_render_glyph_art_image_sizes_frame_grid_by_grapheme(monkeypatch):
     astronaut = "👩‍🚀"
     captured_grid_size = None
