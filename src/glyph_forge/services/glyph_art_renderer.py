@@ -7,10 +7,15 @@ from glyph_forge.services.image_threshold import (
     grayscale_grid_to_binary_grid,
     image_to_grayscale_grid,
 )
-from glyph_forge.services.output_image_limits import validate_output_image_size
+from glyph_forge.services.output_image_limits import (
+    OutputImageSizeExceeded,
+    validate_output_image_size,
+)
 from glyph_forge.services.settings import (
     DEFAULT_BACKGROUND_SIZE,
     DEFAULT_CANVAS_GRID_DIVISIONS,
+    DEFAULT_FRAME_FONT_SIZE,
+    DEFAULT_OUTPUT_FONT_SIZE,
     DEFAULT_X_ICON_SIZE,
     TRANSPARENT_BACKGROUND_COLOR,
     Color,
@@ -30,6 +35,7 @@ VISIBLE_FRAME_TEXT_LINE_SPACING_RATIO = 1.1
 VISIBLE_FRAME_MASK_FILTER_SIZE = 17
 PROFILE_FRAME_CANVAS_FILL_RATIO = 1.0
 GENERAL_FRAME_CHARS_PER_LINE = 5
+MIN_DEFAULT_FRAME_FONT_SIZE = 10
 
 
 def _validate_glyph_grid_output_size(
@@ -216,6 +222,30 @@ def render_glyph_art_image(
         config.frame_font_size,
         background_color=config.background_color,
     )
+    # Non-default font sizes must not be silently changed to fit the output limit.
+    if (
+        max_output_size is None
+        and config.frame_font_size == DEFAULT_FRAME_FONT_SIZE
+        and config.output_font_size == DEFAULT_OUTPUT_FONT_SIZE
+    ):
+        for font_size in range(
+            config.frame_font_size, MIN_DEFAULT_FRAME_FONT_SIZE - 1, -1
+        ):
+            try:
+                _validate_glyph_grid_output_size(
+                    frame_img.size, inner_text + outer_text, config.output_font_size
+                )
+                break
+            except OutputImageSizeExceeded:
+                if font_size == MIN_DEFAULT_FRAME_FONT_SIZE:
+                    raise
+                frame_img = render_text_image(
+                    frame_text,
+                    column_count,
+                    row_count,
+                    font_size - 1,
+                    background_color=config.background_color,
+                )
     if max_output_size is not None:
         validate_output_image_size(max_output_size)
         fill_cell_size = resolve_text_cell_size(

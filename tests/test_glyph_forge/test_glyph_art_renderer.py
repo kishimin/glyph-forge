@@ -45,6 +45,33 @@ def test_render_glyph_art_image_returns_non_blank_result():
     assert len(colors) > 1
 
 
+def test_render_glyph_art_image_accepts_five_japanese_characters():
+    image = render_glyph_art_image(
+        "あいうえお",
+        "A",
+        "B",
+        config=GlyphForgeConfig(inner_color=(0, 0, 0), outer_color=(255, 255, 255)),
+    )
+
+    assert image.width <= 2048
+    assert image.height <= 2048
+    assert image.width * image.height <= 4_194_304
+    assert image.convert("RGB").getextrema()[0] == (0, 255)
+
+
+def test_render_glyph_art_image_accepts_six_japanese_characters():
+    image = render_glyph_art_image("あいうえおか", "A", "B")
+
+    assert image.width <= 2048
+    assert image.height <= 2048
+    assert image.width * image.height <= 4_194_304
+
+
+def test_render_glyph_art_image_rejects_excessively_long_default_text():
+    with pytest.raises(ValueError, match="output image height must not exceed 2048"):
+        render_glyph_art_image("あ" * 64, "A", "B")
+
+
 def test_render_glyph_art_image_sizes_frame_grid_by_grapheme(monkeypatch):
     astronaut = "👩‍🚀"
     captured_grid_size = None

@@ -23,6 +23,21 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check acceptance test integrity
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          base=$(git merge-base "origin/$BASE_REF" HEAD)
+          changed=$(git diff --name-only --diff-filter=MDR "$base" HEAD -- acceptance/)
+          if [ -n "$changed" ]; then
+            echo "Existing acceptance tests must not be modified, deleted, or renamed:"
+            echo "$changed"
+            exit 1
+          fi
 
       - uses: actions/setup-python@v5
         with:
@@ -74,6 +89,7 @@ jobs:
       - name: Run tests
         run: |
           python -m pytest -q
+          python -m pytest -q acceptance/test_issue_62_five_characters.py
 
   release:
     needs: test
